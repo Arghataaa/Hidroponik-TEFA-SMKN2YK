@@ -19,11 +19,12 @@ unsigned long sensor_interval_minutes = 1;
 static unsigned long lastReconnectAttempt = 0;
 
 // Variabel threshold kontrol otomatis
-static float phMin = 5.5;
-static float phMax = 6.5;
-static float ecTarget = 1.5;
-static int phUpDoseSec = 2;
-static int phDownDoseSec = 2;
+float phMin = 5.5;
+float phMax = 6.5;
+float ecTarget = 1.5;
+int phUpDoseSec = 2;
+int phDownDoseSec = 2;
+bool autoMode = false;
 
 // Helper untuk parsing "on" / "off" (case-insensitive), boolean true/false, atau 1/0
 static bool parsePumpValue(JsonVariant value) {
@@ -96,6 +97,12 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
 
     // 2. Eksekusi 5 Pompa (Active-High: HIGH = ON, LOW = OFF)
     if (doc.containsKey("pumps")) {
+        // Update auto mode if provided
+        if (doc.containsKey("auto_mode")) {
+            autoMode = doc["auto_mode"];
+            Serial.print("Auto mode set to ");
+            Serial.println(autoMode ? "ON" : "OFF");
+        }
         JsonObject pumps = doc["pumps"];
 
         if (pumps.containsKey("pump_A")) {

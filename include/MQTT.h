@@ -14,6 +14,12 @@ extern PubSubClient mqtt;
 
 // Konfigurasi interval sensor (dalam satuan MENIT)
 extern unsigned long sensor_interval_minutes;
+extern float phMin;
+extern float phMax;
+extern float ecTarget;
+extern int phUpDoseSec;
+extern int phDownDoseSec;
+extern bool autoMode;
 
 void initMQTT();
 void loopMQTT();

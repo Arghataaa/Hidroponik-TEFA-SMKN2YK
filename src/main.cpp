@@ -17,6 +17,7 @@
 #include "Deepsleep.h"
 #include "Kekuatansinyal.h"
 
+
 // Deep Sleep dinonaktifkan sesuai arsitektur operasional baru.
 
 // Status sinkronisasi NTP disimpan agar dapat dicoba ulang setelah WiFi
@@ -103,6 +104,7 @@ void setup() {
             waktuSudahTersinkron = sinkronisasiWaktuWIB();
             percobaanNtpTerakhir = millis();
             initMQTT();
+    autoMode = true; // enable auto control by default
             delay(1500);
         } else {
             Serial.println("WiFi Failed");
@@ -158,6 +160,25 @@ void loop() {
         tampilkanSensor(suhuAir, nilaiPH, nilaiEC, suhuUdara, kelembapan, lux);
     }
 
+    // Auto mode control based on thresholds
+    if (autoMode) {
+        // pH adjustment
+        if (nilaiPH < PH_BATAS_BAWAH) {
+            pumpUpOn();
+        } else if (nilaiPH > PH_BATAS_ATAS) {
+            pumpDownOn();
+        } else {
+            pumpUpOff();
+            pumpDownOff();
+        }
+        // EC adjustment (nutrient dosing)
+        if (nilaiEC < EC_BATAS_BAWAH) {
+            pumpAOn();
+        } else if (nilaiEC > EC_BATAS_ATAS) {
+            pumpAOff();
+        }
+    }
+
     // Print log Serial dibatasi agar tidak membanjiri Serial Monitor.
     // Data sensor tetap dibaca setiap loop, tetapi log hanya dicetak tiap 5 detik.
     static unsigned long lastSerialLog = 0;
@@ -175,7 +196,6 @@ void loop() {
             getPumpUpStatus()   ? "ON" : "OFF",
             getPumpDownStatus() ? "ON" : "OFF");
     }
-
     // Publish Data Sensor berkala ke topic tefa/hidroponik/sensor
     // Penjadwalan sensor non-blocking dalam satuan menit.
     static unsigned long lastSensorPublish = 0;
