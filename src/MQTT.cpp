@@ -161,6 +161,11 @@ void initMQTT() {
 }
 
 void loopMQTT() {
+    if (WiFi.status() != WL_CONNECTED) {
+        if (mqtt.connected()) mqtt.disconnect();
+        return;
+    }
+
     if (mqtt.connected()) {
         mqtt.loop();
         return;

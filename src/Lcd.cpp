@@ -45,7 +45,7 @@ bool sinkronisasiWaktuWIB() {
     configTime(WIB_UTC_OFFSET_SEC, DAYLIGHT_OFFSET_SEC, NTP_SERVER_PRIMARY, NTP_SERVER_SECONDARY);
 
     struct tm timeInfo;
-    if (!getLocalTime(&timeInfo, 10000)) {
+    if (!getLocalTime(&timeInfo, 1000)) {
         Serial.println("[NTP] Sinkronisasi waktu gagal (timeout). ");
         waktuTersinkron = false;
         return false;

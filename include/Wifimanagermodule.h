@@ -11,6 +11,7 @@ public:
 
     bool begin();
     bool isConnected();
+    void maintainConnection();
 
     String getIP();
     String getSSID();

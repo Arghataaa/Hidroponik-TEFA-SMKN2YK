@@ -50,6 +50,16 @@ bool WiFiManagerModule::isConnected() {
     return _connected;
 }
 
+void WiFiManagerModule::maintainConnection() {
+    static unsigned long lastAttempt = 0;
+    if (isConnected() || millis() - lastAttempt < 10000UL) return;
+
+    lastAttempt = millis();
+    Serial.println("[WiFi] Koneksi terputus, mencoba menyambung ulang...");
+    WiFi.disconnect(false, false);
+    WiFi.begin();
+}
+
 String WiFiManagerModule::getIP() {
     if (isConnected()) {
         return WiFi.localIP().toString();

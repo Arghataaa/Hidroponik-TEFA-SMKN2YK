@@ -11,6 +11,11 @@ void initSuhuAir() {
 }
 
 float getTemp() {
+    static unsigned long lastRead = 0;
+    static float lastTemperature = NAN;
+    if (lastRead != 0 && millis() - lastRead < 2000UL) return lastTemperature;
+    lastRead = millis();
+
     byte data[9];
     byte addr[8];
 
@@ -41,8 +46,9 @@ float getTemp() {
     }
 
     ds.reset_search();
+    if (OneWire::crc8(data, 8) != data[8]) return NAN;
 
-    // Hitung nilai suhu mentah (12-bit)
     int16_t raw = (data[1] << 8) | data[0];
-    return (float)raw / 16.0;
+    lastTemperature = (float)raw / 16.0;
+    return lastTemperature;
 }

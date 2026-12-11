@@ -77,8 +77,7 @@ void scanI2C() {
 }
 
 void setup() {
-    // Mencegah ESP32 restart otomatis akibat drop tegangan saat WiFi menyala
-    WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
+    // Brownout protection tetap aktif untuk melindungi ESP32 dari tegangan drop.
 
     Serial.begin(SERIAL_BAUD);
     delay(500);
@@ -123,6 +122,8 @@ void setup() {
 }
 
 void loop() {
+    wifiModule.maintainConnection();
+
     // WiFi bisa tersambung sebelum layanan NTP siap. Coba sinkronisasi ulang
     // secara berkala agar LCD tidak menetap menampilkan "Waktu belum sinkron".
     if (!waktuSudahTersinkron && wifiModule.isConnected() &&
