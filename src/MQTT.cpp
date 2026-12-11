@@ -95,14 +95,13 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
         }
     }
 
-    // 2. Eksekusi 5 Pompa (Active-High: HIGH = ON, LOW = OFF)
+    // 2. Update mode otomatis dan eksekusi perintah manual pompa
+    if (doc.containsKey("auto_mode")) {
+        autoMode = doc["auto_mode"];
+        Serial.print("Auto mode set to ");
+        Serial.println(autoMode ? "ON" : "OFF");
+    }
     if (doc.containsKey("pumps")) {
-        // Update auto mode if provided
-        if (doc.containsKey("auto_mode")) {
-            autoMode = doc["auto_mode"];
-            Serial.print("Auto mode set to ");
-            Serial.println(autoMode ? "ON" : "OFF");
-        }
         JsonObject pumps = doc["pumps"];
 
         if (pumps.containsKey("pump_A")) {

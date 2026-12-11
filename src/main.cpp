@@ -30,6 +30,11 @@ ECSensor ecSensor;
 WiFiManagerModule wifiModule;
 KekuatanSinyal wifiSignal;
 extern unsigned long sensor_interval_minutes;
+extern float phMin;
+extern float phMax;
+extern float ecTarget;
+extern int phUpDoseSec;
+extern int phDownDoseSec;
 
 // Mode dummy aktif hanya sebagai fallback untuk sensor yang gagal terdeteksi/dibaca.
 static bool aht20Available = false;
@@ -162,21 +167,50 @@ void loop() {
 
     // Auto mode control based on thresholds
     if (autoMode) {
-        // pH adjustment
-        if (nilaiPH < PH_BATAS_BAWAH) {
-            pumpUpOn();
-        } else if (nilaiPH > PH_BATAS_ATAS) {
-            pumpDownOn();
-        } else {
+        static unsigned long phDoseStartedAt = 0;
+        static unsigned long phDoseDurationMs = 0;
+        static bool phDoseActive = false;
+        const bool validPH = nilaiPH > 0.0;
+        const bool validEC = nilaiEC > 0.0;
+
+        if (phDoseActive && millis() - phDoseStartedAt >= phDoseDurationMs) {
             pumpUpOff();
             pumpDownOff();
+            phDoseActive = false;
         }
-        // EC adjustment (nutrient dosing)
-        if (nilaiEC < EC_BATAS_BAWAH) {
+
+        if (validPH && !phDoseActive) {
+            if (nilaiPH < phMin && phUpDoseSec > 0) {
+                pumpDownOff();
+                pumpUpOn();
+                phDoseStartedAt = millis();
+                phDoseDurationMs = (unsigned long)phUpDoseSec * 1000UL;
+                phDoseActive = true;
+            } else if (nilaiPH > phMax && phDownDoseSec > 0) {
+                pumpUpOff();
+                pumpDownOn();
+                phDoseStartedAt = millis();
+                phDoseDurationMs = (unsigned long)phDownDoseSec * 1000UL;
+                phDoseActive = true;
+            } else {
+                pumpUpOff();
+                pumpDownOff();
+            }
+        } else if (!validPH) {
+            pumpUpOff();
+            pumpDownOff();
+            phDoseActive = false;
+        }
+
+        if (validEC && nilaiEC < ecTarget) {
             pumpAOn();
-        } else if (nilaiEC > EC_BATAS_ATAS) {
+        } else if (!validEC || nilaiEC >= ecTarget) {
             pumpAOff();
         }
+    } else {
+        pumpAOff();
+        pumpUpOff();
+        pumpDownOff();
     }
 
     // Print log Serial dibatasi agar tidak membanjiri Serial Monitor.
